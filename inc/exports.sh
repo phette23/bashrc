@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # All export statements
 # except PATH, which is in path.sh
 # because it needs to run first

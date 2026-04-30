@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Linux version of update command
 alias upd='npmgup; sudo gem update; sudo apt-get update -qq && sudo apt-get upgrade -y;'
 

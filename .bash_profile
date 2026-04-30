@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # load all the other shell customizations
 # import for path & functions to go first, order of rest doesn't matter
 for file in ~/.inc/{path,functions,aliases,bash_prompt,completion,exports}.sh; do

@@ -1,6 +1,13 @@
+#!/usr/bin/env bash
+# Simple, quiet utility to check if a command exists
+exists () {
+    command -v "$1" &>/dev/null
+}
+
 # Create data URL from a file
 dataurl () {
-    local mimeType=$(file -b --mime-type "$1")
+    local mimeType
+    mimeType=$(file -b --mime-type "$1")
     if [[ $mimeType == text/* ]]; then
         mimeType="${mimeType};charset=utf-8"
     fi
@@ -8,17 +15,11 @@ dataurl () {
 }
 
 # Use Git’s colored diff when available
-hash git &>/dev/null
-if [ $? -eq 0 ]; then
+if exists git; then
     diff () {
         git diff --no-index --color-words "$@"
     }
 fi
-
-# Simple (& quiet!) utility to check if a command exists
-exists () {
-    command -v "$1" &>/dev/null
-}
 
 # Determine size of a file or total size of a directory
 fs () {
@@ -27,17 +28,11 @@ fs () {
     else
         local arg=-sh
     fi
-    if [[ -n "$@" ]]; then
+    if [[ $# -gt 0 ]]; then
         du $arg -- "$@"
     else
-        du $arg .[^.]* *
+        du $arg .[^.]* ./*
     fi
-}
-
-# Install Grunt plugins and add them as `devDependencies` to `package.json`
-# Usage: `gi contrib-watch contrib-uglify zopfli`
-gi () {
-    npm install --save-dev grunt-${1}
 }
 
 # Create a new directory and enter it
@@ -63,7 +58,7 @@ npmgup () {
 o () {
   # must test for xdg-open, because "open" exists on both
   # but is useless on Linux
-    if [ $(type -P xdg-open) ]; then
+    if [ "$(type -P xdg-open)" ]; then
         local opencmd="xdg-open"
     else
         local opencmd="open"
@@ -80,7 +75,8 @@ o () {
 # (Requires PHP 5.4.0+.)
 phpserver () {
     local port="${1:-4000}"
-    local ip=$(ipconfig getifaddr en0)
+    local ip
+    ip=$(ipconfig getifaddr en0)
     sleep 1 && open "http://${ip}:${port}/" &
     php -S "${ip}:${port}"
 }
@@ -135,14 +131,11 @@ uprepos () {
     for dir in */; do
         # magical replacement magic removes final slash
         cd "${dir%*/}"
-        git status 2&>/dev/null
 
         # we in a git repo?
-        if [ $? -eq 0 ]; then
-            git remote | grep origin 2&>/dev/null
-
+        if git status 2>/dev/null; then
             # is there a remote named origin?
-            if [ $? -eq 0 ]; then
+            if git remote get-url origin &>/dev/null; then
                 echo "Updating ${dir%*/}…"
                 # be safe, fast-forward only pulls
                 git pull --ff-only origin

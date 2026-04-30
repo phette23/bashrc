@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # BASH completion
 
 [ -f /etc/bash_completion ] && source /etc/bash_completion
