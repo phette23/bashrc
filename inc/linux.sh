@@ -25,9 +25,8 @@ alias ips="ifconfig -a | grep -o 'inet6\? \(addr:\)\?\s\?\(\(\([0-9]\+\.\)\{3\}[
 # else make title of terminal tab the current dir's name
 if [ -n "$SSH_CLIENT" ]; then
     export PS1="\[\e]0;ssh on ${HOSTNAME}\a\]$PS1"
+    # also clear the "cannot find group name" errors on Reclaim hosts
+    clear
 else
     export PS1="\[\e]0;\$(pwd | tr '/' '\n' | tail -n1)\a\]$PS1"
 fi
-
-# fix `yo doctor` warnings related to NODE_PATH
-export NODE_PATH=${NODE_PATH}:${HOME}/npm/lib/node_modules
